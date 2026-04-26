@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Инкассация Назорати PRO</title>
+  <link rel="icon" type="image/x-icon" href="img/android-chrome-192x192.png">
+  
+
+
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; margin: 20px; }
+        .controls { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 14px; }
+        th { background: #007bff; color: white; position: sticky; top: 0; }
+        .filter-input { width: 90%; margin-top: 5px; padding: 4px; border-radius: 4px; border: 1px solid #ccc; }
+        .btn { padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; color: white; font-weight: bold; }
+        .btn-add { background: #28a745; }
+        .btn-word { background: #0056b3; }
+        .btn-excel { background: #1f7244; }
+        .btn-import { background: #ff9800; }
+        tr:hover { background: #f1f1f1; }
+        .date-control { border: 2px solid #007bff; padding: 5px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <h2>Инкассация Тизими - Назорат ва Ҳисобот</h2>
+
+    <div class="controls">
+        <input type="text" id="globalSearch" placeholder="Код / Клиент / Вилоят / Сумма">
+
+        <button class="btn btn-import" onclick="document.getElementById('fileInput').click()">📥 Excel Импорт</button>
+        <input type="file" id="fileInput" hidden accept=".xlsx,.xls">
+        
+        <button class="btn btn-add" id="addRowBtn">+ Янги қатор</button>
+        
+        <div style="border-left: 2px solid #ccc; padding-left: 10px; display: flex; align-items: center; gap: 10px;">
+            <span>Назорат санаси:</span>
+            <input type="date" id="dateFrom">
+            <input type="date" id="dateTo">
+            <button class="btn btn-word" onclick="exportToWord()">📄 Word Ҳисобот</button>
+        </div>
+
+        <button class="btn btn-excel" onclick="exportToExcel()">💾 Резерв (Excel)</button>
+
+        <div id="stats" style="margin: 10px 0; font-weight: bold; color: #007bff;">
+    Жами сумма: <span id="totalSum">0</span>
+</div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ВИЛОЯТ<br><input type="text" class="filter-input" data-col="viloyat"></th>
+                <th>КЛИЕНТ<br><input type="text" class="filter-input" data-col="clientName"></th>
+                <th>КОД<br><input type="text" class="filter-input" data-col="kodi"></th>
+                <th>САНА<br><input type="text" class="filter-input" data-col="sanasi"></th>
+                <th>СУММА<br><input type="text" class="filter-input" data-col="summa"></th>
+                <th style="text-align:center">ТЕКШИРИЛДИ</th>
+                <th>ИЗОҲ<br><input type="text" class="filter-input" data-col="izoh"></th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+
+    
+
+
+
+<script src="libs/xlsx.full.min.js"></script>
+<script src="libs/FileSaver.min.js"></script>
+<script src="libs/docx.js"></script>
+
+<script src="js/filter.js"></script>
+<script src="js/excel.js"></script>
+<script src="js/word.js"></script>
+
+<script src="js/app.js"></script>
+
+
+<div class="footer">
+    <p>
+        Ишлаб чиқувчи:
+        <a href="https://t.me/000000" target="_blank">
+            000000
+        </a>
+    </p>
+</div>
+
+
+</body>
+</html>

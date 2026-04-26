@@ -1,0 +1,46 @@
+body {
+    font-family: Arial;
+    margin: 20px;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 100;
+    padding: 10px;
+    border-bottom: 2px solid #ddd;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+th {
+    position: sticky;
+    top: 60px;
+    background: #007bff;
+    color: white;
+    z-index: 10;
+}
+
+td, th {
+    border: 1px solid #ccc;
+    padding: 6px;
+    font-size: 13px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+td[contenteditable="true"] {
+    background: #fff;
+}
+
+td[contenteditable="true"]:focus {
+    background: #fff8c4;
+    outline: 2px solid orange;
+}
