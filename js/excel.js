@@ -15,7 +15,7 @@ document.getElementById("fileInput").addEventListener("change", function (e) {
             const r = rows[i];
             if (!r) continue;
 
-            currentData.push({
+            currentData.push({         // узгартирилди
                 viloyat: r[0] || "",
                 kodi: r[1] || "",
                 sanasi: r[2] || "",
