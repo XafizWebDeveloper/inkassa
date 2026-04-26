@@ -20,35 +20,66 @@ function renderTable(data) {
     const tr = document.createElement('tr')
     const isChecked = item.tekshirildi ? 'checked' : ''
 
+    // Добавлены атрибуты data-type, чтобы filter.js мог находить ячейки
     tr.innerHTML = `
-            <td contenteditable="true" onblur="updateCell(${index}, 'viloyat', this.innerText)">${item.viloyat || ''}</td>
-            <td contenteditable="true" onblur="updateCell(${index}, 'client', this.innerText)">${item.client || ''}</td>
-            <td contenteditable="true" onblur="updateCell(${index}, 'kodi', this.innerText)">${item.kodi || ''}</td>
-            <td contenteditable="true" onblur="updateCell(${index}, 'sanasi', this.innerText)">${item.sanasi || ''}</td>
-            <td contenteditable="true" onblur="updateCell(${index}, 'summa', this.innerText)">${formatNumber(item.summa) || ''}</td>
+            <td contenteditable="true" data-type="viloyat" onblur="updateCell(${index}, 'viloyat', this.innerText)">${item.viloyat || ''}</td>
+            <td contenteditable="true" data-type="clientName" onblur="updateCell(${index}, 'client', this.innerText)">${item.client || item.clientName || ''}</td>
+            <td contenteditable="true" data-type="kodi" onblur="updateCell(${index}, 'kodi', this.innerText)">${item.kodi || ''}</td>
+            <td contenteditable="true" data-type="sanasi" onblur="updateCell(${index}, 'sanasi', this.innerText)">${item.sanasi || ''}</td>
+            <td contenteditable="true" data-type="summa" onblur="updateCell(${index}, 'summa', this.innerText)">${formatNumber(item.summa) || ''}</td>
             <td style="text-align: center;">
                 <input type="checkbox" ${isChecked} 
                     onchange="updateCell(${index}, 'tekshirildi', this.checked)"
                     data-row="${index}">
             </td>
-            <td contenteditable="true" onblur="updateCell(${index}, 'izoh', this.innerText)">${item.izoh || ''}</td>
+            <td contenteditable="true" data-type="izoh" onblur="updateCell(${index}, 'izoh', this.innerText)">${item.izoh || ''}</td>
         `
     tbody.appendChild(tr)
   })
   updateSummary()
 }
 
+// Обновленная функция: теперь она сохраняет и "имя", и "область", если они заполнились автоматом
 function updateCell(i, field, value) {
-  if (field === 'summa') {
-    currentData[i][field] = String(value).replace(/\s/g, '').replace(',', '.')
-  } else if (field === 'tekshirildi') {
-    currentData[i][field] = value // boolean
-  } else {
-    currentData[i][field] = value
-  }
-  updateSummary()
-  saveDataToDB()
+    if (!currentData[i]) return;
+
+    if (field === 'summa') {
+        currentData[i][field] = String(value).replace(/\s/g, '').replace(',', '.');
+    } else if (field === 'tekshirildi') {
+        currentData[i][field] = value;
+    } else {
+        currentData[i][field] = value;
+    }
+
+    // ВАЖНО: Если мы ввели КОД, подтягиваем данные в массив currentData из ячеек, 
+    // которые заполнил скрипт автозаполнения в filter.js
+    if (field === 'kodi') {
+        const row = document.querySelectorAll('#tableBody tr')[i];
+        if (row) {
+            currentData[i]['viloyat'] = row.querySelector('[data-type="viloyat"]').innerText;
+            currentData[i]['client'] = row.querySelector('[data-type="clientName"]').innerText;
+        }
+    }
+
+    updateSummary();
+    saveDataToDB();
 }
+
+// Кнопка "Янги қатор" (добавьте этот обработчик, если его нет)
+document.getElementById('addRowBtn').addEventListener('click', () => {
+    const newItem = { viloyat: '', client: '', kodi: '', sanasi: '', summa: '', tekshirildi: false, izoh: '' };
+    currentData.push(newItem);
+    renderTable(currentData);
+    
+    // Фокус на первую ячейку новой строки
+    const rows = document.querySelectorAll('#tableBody tr');
+    const lastRow = rows[rows.length - 1];
+    if (lastRow) {
+        const firstCell = lastRow.querySelector('td');
+        firstCell.focus();
+        setActiveCell(currentData.length - 1, 0, firstCell);
+    }
+});
 
 function updateSummary() {
   const total = currentData.reduce((sum, item) => {
@@ -60,7 +91,6 @@ function updateSummary() {
   document.getElementById('totalSum').innerText = total.toLocaleString()
 }
 
-// Сонни пробеллар билан форматлаш (экран учун) узгартирилди
 function formatNumber(num) {
   if (!num) return ''
   const value = String(num).replace(/\s/g, '')
@@ -73,7 +103,6 @@ document.addEventListener('keydown', function (e) {
   let row = currentCell.row
   let col = currentCell.col
 
-  // Если пробел и мы на колонке TEKSHIRILDI (индекс 5)
   if (e.key === ' ' && col === 5) {
     e.preventDefault()
     const checkbox = rows[row].querySelector("input[type='checkbox']")
@@ -88,7 +117,10 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'ArrowUp') row--
   if (e.key === 'ArrowRight') col++
   if (e.key === 'ArrowLeft') col--
-  if (e.key === 'Enter') row++
+  if (e.key === 'Enter') {
+      e.preventDefault();
+      row++;
+  }
 
   if (!rows[row]) return
 
@@ -105,9 +137,7 @@ function setActiveCell(row, col, element) {
   currentCell.row = row
   currentCell.col = col
 
-  document
-    .querySelectorAll('td')
-    .forEach((td) => td.classList.remove('active-cell'))
+  document.querySelectorAll('td').forEach((td) => td.classList.remove('active-cell'))
   element.classList.add('active-cell')
 }
 
@@ -128,10 +158,14 @@ request.onsuccess = (e) => {
 }
 
 function saveDataToDB() {
+  if (!db) return;
   const transaction = db.transaction(['data'], 'readwrite')
   const store = transaction.objectStore('data')
   store.clear()
-  currentData.forEach((item) => store.add(item))
+  currentData.forEach((item) => {
+      const { id, ...rest } = item; // Удаляем старый ID перед сохранением
+      store.add(rest);
+  });
 }
 
 function loadDataFromDB() {
